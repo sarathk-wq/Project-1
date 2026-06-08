@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model UserLogin {
+  id         Int      @id @default(autoincrement())
+  name       String
+  email      String   @unique
+  password   String
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  registrations RegistrationForm[]  @relation("UserRegistrations")
+  hostels       HostelRegistration[] @relation("HostelOwner")
+
+  @@map("user_login")
+}
+
+model HostelRegistration {
+  id               Int      @id @default(autoincrement())
+  user_id          Int
+  hostel_name      String
+  hostel_type      String
+  owner_name       String
+  contact_number   String
+  email            String
+  address          String
+  city             String
+  state            String
+  pincode          String
+  total_rooms      Int
+  available_rooms  Int
+  room_type        String
+  rent_amount      Float
+  security_deposit Float
+  wifi             Boolean  @default(false)
+  food_available   Boolean  @default(false)
+  parking          Boolean  @default(false)
+  laundry          Boolean  @default(false)
+  power_backup     Boolean  @default(false)
+  cctv             Boolean  @default(false)
+  security         Boolean  @default(false)
+  description      String?
+  image_path       String?
+  created_at       DateTime @default(now())
+  updated_at       DateTime @default(now())
+
+  user UserLogin @relation("HostelOwner", fields: [user_id], references: [id])
+
+  @@map("hostel_registration")
+}
+
+model RegistrationForm {
+  id           Int      @id @default(autoincrement())
+  user_id      Int
+  name         String
+  email        String
+  phone_number String
+  hostel_name  String
+  created_at   DateTime @default(now())
+  updated_at   DateTime @default(now())
+
+  user UserLogin @relation("UserRegistrations", fields: [user_id], references: [id])
+
+  @@map("registration_form")
+}
